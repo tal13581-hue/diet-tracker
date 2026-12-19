@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>דיאטת הלוחם</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--text:#e2e8f0;--muted:#94a3b8;--green:#34d399;--orange:#fb923c;--red:#f87171;--blue:#60a5fa;--line:#334155;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:0 14px 90px;max-width:560px;margin:0 auto;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 8px}
+header h1{font-size:19px;margin:0}
+.streak{background:var(--card);border-radius:20px;padding:5px 12px;font-size:14px}
+.tabs{display:flex;gap:6px;margin:6px 0 12px}
+.tab{flex:1;border:none;background:var(--card);padding:10px 4px;border-radius:12px;color:var(--muted);font-size:14px}
+.tab.on{background:var(--green);color:#052e1f;font-weight:700}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--muted);font-weight:600}
+.daynav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.daynav button{background:var(--card);border:none;border-radius:10px;width:40px;height:36px;font-size:18px}
+.daynav .d{font-weight:700;text-align:center}
+.daynav small{display:block;color:var(--muted);font-weight:400}
+.hero{text-align:center}
+.hero .big{font-size:40px;font-weight:800;line-height:1.1}
+.hero .msg{margin-top:6px;font-size:15px}
+.ok{color:var(--green)}.warn{color:var(--orange)}.bad{color:var(--red)}
+.meter{height:12px;background:var(--card2);border-radius:8px;overflow:hidden;margin:12px 0 6px;display:flex}
+.meter i{display:block;height:100%}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--card2);border:none;border-radius:14px;padding:6px 12px;font-size:13px}
+.btn{border:none;border-radius:14px;padding:13px;font-weight:700;background:var(--green);color:#052e1f;width:100%;font-size:16px}
+.btn.sec{background:var(--card2);color:var(--text);font-weight:500}
+.btn.small{padding:8px 12px;font-size:14px;width:auto}
+.fab{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 28px));z-index:5;box-shadow:0 6px 24px #0008}
+.tl{position:relative;margin:0;padding:0;list-style:none}
+.ev{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ev:last-child{border:none}
+.ev .t{width:46px;color:var(--muted);font-size:13px;flex:none;padding-top:2px;direction:ltr;text-align:right}
+.ev .b{flex:1;min-width:0}
+.ev .n{font-weight:600;word-break:break-word}
+.ev .s{font-size:12px;color:var(--muted);margin-top:2px}
+.ev .x{background:none;border:none;color:var(--muted);font-size:18px;padding:0 4px;align-self:flex-start}
+.tag{display:inline-block;border-radius:8px;padding:1px 8px;font-size:12px;margin-inline-start:4px}
+.tag.g{background:#064e3b;color:var(--green)}.tag.o{background:#7c2d12;color:var(--orange)}.tag.r{background:#7f1d1d;color:var(--red)}.tag.m{background:var(--card2);color:var(--muted)}
+.ev.cut{color:var(--blue)}
+.ev.cut .n{font-weight:500}
+.sheet{position:fixed;inset:0;background:#000a;z-index:20;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .in{background:var(--bg);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 14px 24px}
+.sheet h3{margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.inp{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:16px}
+.fld{display:block;margin:10px 0 0;font-size:13px;color:var(--muted)}
+.fld .inp{margin-top:4px}
+.two{display:flex;gap:8px}.two>*{flex:1}
+.res{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:10px;margin-top:6px;width:100%;border:none;text-align:right}
+.res .nm{font-weight:600;font-size:14px}.res .sub{font-size:12px;color:var(--muted)}
+.res .k{white-space:nowrap;font-size:12px;color:var(--muted);text-align:left}
+.seg{display:flex;gap:6px;margin-top:6px}
+.seg button{flex:1;border:none;background:var(--card);border-radius:12px;padding:10px 4px;font-size:14px}
+.seg button.on{background:var(--green);color:#052e1f;font-weight:700}
+.prev{background:var(--card);border-radius:14px;padding:12px;margin-top:12px;text-align:center}
+.prev b{font-size:20px}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+canvas{width:100%;display:block}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat div{background:var(--card);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--muted)}
+.dots{display:flex;flex-wrap:wrap;gap:5px}
+.dot{width:30px;height:30px;border-radius:9px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted)}
+.dot.s{background:#064e3b;color:var(--green)}.dot.f{background:#7f1d1d;color:var(--red)}
+.top{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.top:last-child{border:none}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--green);color:#052e1f;padding:12px 18px;border-radius:14px;font-weight:700;z-index:50;opacity:0;pointer-events:none;transition:.3s;max-width:90%;text-align:center}
+.toast.on{opacity:1}.toast.bad{background:var(--orange)}
+hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+</style>
+</head>
+<body>
+<header><h1>🥗 דיאטת הלוחם</h1><div class="streak" id="streak"></div></header>
+<div class="tabs">
+  <button class="tab on" data-tab="today">היום</button>
+  <button class="tab" data-tab="stats">מעקב</button>
+  <button class="tab" data-tab="set">הגדרות</button>
+</div>
+
+<section id="p-today">
+  <div class="daynav">
+    <button id="prevDay">›</button>
+    <div class="d" id="dayLabel"></div>
+    <button id="nextDay">‹</button>
+  </div>
+  <div class="card hero" id="hero"></div>
+  <div class="card">
+    <h2>ציר זמן</h2>
+    <ul class="tl" id="timeline"></ul>
+  </div>
+</section>
+
+<section id="p-stats" style="display:none"></section>
+
+<section id="p-set" style="display:none">
+  <div class="card">
+    <h2>שעת סיום ברירת מחדל (אחריה מותר הכול)</h2>
+    <input class="inp" type="time" id="setCut">
+    <div class="note">אפשר לשנות לכל יום בנפרד במסך "היום".</div>
+  </div>
+  <div class="card">
+    <h2>נקודות למנה</h2>
+    <input class="inp" type="number" id="setPpp" min="10" step="10">
+    <div class="note">100 נקודות = מנה אחת. 125 נקודות = מנה ורבע וכן הלאה.</div>
+  </div>
+  <div class="card">
+    <h2>שינוי גודל מנה (%)</h2>
+    <input class="inp" type="number" id="setSize" min="5" max="90">
+    <div class="note">מנה גדולה מוסיפה את האחוז הזה לקלוריות ולחלבון, ומנה קטנה מורידה אותו.</div>
+  </div>
+  <div class="card">
+    <h2>סנכרון עם אפליקציית הספורט</h2>
+    <div id="syncInfo" class="note" style="margin:0"></div>
+  </div>
+  <div class="card">
+    <h2>גיבוי</h2>
+    <div class="two"><button class="btn sec" id="exp">ייצוא</button><button class="btn sec" id="imp">ייבוא</button></div>
+    <input type="file" id="impFile" accept=".json" style="display:none">
+  </div>
+  <div class="card">
+    <h2>חוקי הדיאטה</h2>
+    <div class="note" style="margin:0;line-height:1.8">
+      לפני שעת הסיום מותר רק פירות וירקות (לא מזינים אותם).<br>
+      מנת חריגה אחרי אימון: עד 10 גרם חלבון = 250 קל׳, מעל 10 = 300 קל׳, מעל 15 = 350 קל׳.<br>
+      מזון עם פחות מ-5 גרם חלבון הוא תמיד חריגה מלאה.<br>
+      אם חרגת רק במעט, נספר רק הפער ולא כל המנה.
+    </div>
+  </div>
+</section>
+
+<button class="btn fab" id="addBtn">＋ הוספת מזון שאכלתי</button>
+
+<div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const iso = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const todayIso = () => iso(new Date());
+const addDays = (s,n) => { const d = new Date(s+"T12:00:00"); d.setDate(d.getDate()+n); return iso(d); };
+const hhmm = ts => { const d = new Date(ts); return pad(d.getHours())+":"+pad(d.getMinutes()); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const R = Math.round;
+const DAYS = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+function fmtDay(s){ const d = new Date(s+"T12:00:00"); return DAYS[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1); }
+
+/* ---------- state ---------- */
+const KEY = "dietapp_v1";
+let S = load();
+function load(){
+  let o = null;
+  try{ o = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  o = o && typeof o === "object" ? o : {};
+  return Object.assign({entries:[], recents:[], cutoff:"18:00", cutoffByDay:{}, manualPts:{}, ppp:100, sizePct:33, firstDay:todayIso()}, o);
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("השמירה נכשלה – האחסון מלא או חסום", true); } }
+
+/* ---------- sport sync (same origin on GitHub Pages) ---------- */
+function setPoints(s){
+  const v = s.val || 0;
+  switch(s.exercise){
+    case "pullups": return v;
+    case "hang": return v*0.5;
+    case "abs": return v*8;
+    case "handstand": return v*(s.level||1)/2;
+    case "jumps": return v;
+    case "aerobic": return 50+v;
+    case "stretch": return 2*v*(s.parts||10);
+  }
+  return 0;
+}
+function sportSets(){
+  try{
+    const a = JSON.parse(localStorage.getItem("sportapp_sets_v1"));
+    return Array.isArray(a) ? a : null;
+  }catch(e){ return null; }
+}
+function sportOf(day){
+  const all = sportSets();
+  if(!all) return {pts:0, last:0, linked:false};
+  let pts = 0, last = 0;
+  all.forEach(s => { if(s && s.ts && iso(new Date(s.ts)) === day){ pts += setPoints(s); last = Math.max(last, s.ts); } });
+  return {pts, last, linked:true};
+}
+
+/* ---------- diet logic ---------- */
+function tierMax(p){ return p < 5 ? 0 : p <= 10 ? 250 : p <= 15 ? 300 : 350; }
+function cutoffOf(day){ return S.cutoffByDay[day] || S.cutoff; }
+function cutoffTs(day){ return new Date(day+"T"+cutoffOf(day)+":00").getTime(); }
+function dayInfo(day){
+  const sp = sportOf(day);
+  const manual = S.manualPts[day] || 0;
+  const pts = sp.pts + manual;
+  const cut = cutoffTs(day);
+  const earned = pts / S.ppp;
+  let rem = earned;
+  const list = S.entries.filter(e => iso(new Date(e.ts)) === day).sort((a,b)=>a.ts-b.ts);
+  let dev = 0, devP = 0, usedP = 0;
+  const rows = list.map(e => {
+    if(e.ts >= cut) return {e, free:true, cov:e.kcal, dev:0, devP:0, tm:0};
+    const tm = tierMax(e.prot);
+    let cov = 0;
+    if(tm > 0 && rem > 0){
+      const use = Math.min(e.kcal/tm, rem);
+      rem -= use; usedP += use; cov = use*tm;
+    }
+    const d = Math.max(0, e.kcal - cov);
+    const dp = e.kcal > 0 ? e.prot*d/e.kcal : 0;
+    dev += d; devP += dp;
+    return {e, free:false, cov, dev:d, devP:dp, tm};
+  });
+  const now = Date.now();
+  const complete = day < todayIso() || (day === todayIso() && now >= cut);
+  return {day, sp, manual, pts, earned, remaining:rem, usedP, rows, dev, devP, cut, complete, success: dev < 0.5};
+}
+function streakInfo(){
+  const today = todayIso();
+  let cur = 0, best = 0, run = 0;
+  const infoToday = dayInfo(today);
+  for(let d = S.firstDay; d <= today; d = addDays(d,1)){
+    const i = d === today ? infoToday : dayInfo(d);
+    if(d === today){
+      if(!i.success){ run = 0; }
+      else if(i.complete){ run++; }
+    } else {
+      run = i.success ? run+1 : 0;
+    }
+    best = Math.max(best, run);
+  }
+  cur = run;
+  return {cur, best};
+}
+
+/* ---------- feedback ---------- */
+const GOOD = ["יום נקי, כל הכבוד! 💪","זה בדיוק הלוחם שאתה! 🔥","עמדת בזה. עוד יום בכיס ✅","משמעת של אלופים 🏆","יום מושלם. הגוף שלך אומר תודה 🙌"];
+const MILE = {3:"3 ימים ברצף! 🔥",7:"שבוע שלם בלי חריגה! 🏅",14:"שבועיים ברצף, אתה בלתי עציר! 🚀",30:"30 יום! זה כבר אורח חיים 👑"};
+const pick = a => a[Math.floor(Math.random()*a.length)];
+let toastT;
+function toast(m, bad){ const t = $("toast"); t.textContent = m; t.className = "toast on"+(bad?" bad":""); clearTimeout(toastT); toastT = setTimeout(()=>t.className="toast", 3200); }
+
+/* ---------- render: today ---------- */
+let view = todayIso();
+function renderToday(){
+  const i = dayInfo(view);
+  const isToday = view === todayIso();
+  $("dayLabel").innerHTML = (isToday ? "היום" : fmtDay(view)) + "<small>"+(isToday ? fmtDay(view) : "")+"</small>";
+  $("nextDay").style.visibility = view >= todayIso() ? "hidden" : "visible";
+
+  let big, cls, msg;
+  const st = streakInfo();
+  if(i.dev < 0.5){
+    cls = "ok";
+    big = i.complete ? "יום נקי ✓" : "נקי עד עכשיו";
+    if(i.complete) msg = (MILE[st.cur] && view === todayIso() ? MILE[st.cur]+" " : "") + pick(GOOD);
+    else msg = i.earned > 0 ? "נשארו לך "+(Math.round(i.remaining*100)/100)+" מנות פנויות. המשך כך!" : "עד "+cutoffOf(view)+" רק פירות וירקות 🍎";
+  } else {
+    cls = i.dev < 150 ? "warn" : "bad";
+    big = R(i.dev)+" קל׳ חריגה";
+    msg = "חלבון בחריגה: "+(Math.round(i.devP*10)/10)+" גר׳. זה קורה, מחר יום חדש 💚";
+  }
+  const earned = i.earned, used = i.usedP;
+  const pctUsed = earned > 0 ? Math.min(100, used/earned*100) : 0;
+  $("hero").innerHTML =
+    '<div class="big '+cls+'">'+big+'</div><div class="msg">'+esc(msg)+'</div>'+
+    '<div class="meter"><i style="width:'+pctUsed+'%;background:var(--green)"></i></div>'+
+    '<div class="row"><span>⭐ '+R(i.pts)+' נק׳ ('+(Math.round(earned*100)/100)+' מנות)</span><span>נוצלו '+(Math.round(used*100)/100)+'</span></div>'+
+    '<div class="chips">'+
+      '<button class="chip" id="cutBtn">🕕 סיום: '+cutoffOf(view)+' ✎</button>'+
+      '<button class="chip" id="ptsBtn">➕ נקודות ידניות'+(i.manual?' ('+R(i.manual)+')':'')+'</button>'+
+    '</div>'+
+    (i.sp.linked ? '' : '<div class="note">אפליקציית הספורט לא מחוברת במכשיר הזה, אפשר להזין נקודות ידנית.</div>');
+  $("cutBtn").onclick = () => openCut();
+  $("ptsBtn").onclick = () => openPts();
+
+  /* timeline */
+  const ev = [];
+  if(i.sp.pts > 0) ev.push({ts:i.sp.last, html:'<div class="n">🏋️ אימון '+(i.sp.pts>=300?'גדול':i.sp.pts>=100?'קטן':'קצר')+' <span class="tag g">+'+R(i.sp.pts)+' נק׳</span></div><div class="s">שווה '+(Math.round(i.sp.pts/S.ppp*100)/100)+' מנות</div>'});
+  i.rows.forEach(r => ev.push({ts:r.e.ts, e:r.e, r}));
+  ev.push({ts:i.cut, cut:true});
+  ev.sort((a,b)=>a.ts-b.ts);
+  $("timeline").innerHTML = ev.map(x => {
+    if(x.cut) return '<li class="ev cut"><div class="t">'+hhmm(x.ts)+'</div><div class="b"><div class="n">🌙 מכאן מותר לאכול הכול</div></div></li>';
+    if(!x.r) return '<li class="ev"><div class="t">'+hhmm(x.ts)+'</div><div class="b">'+x.html+'</div></li>';
+    const r = x.r, e = x.e;
+    let tag;
+    if(r.free) tag = '<span class="tag m">מותר</span>';
+    else if(r.dev < 0.5) tag = '<span class="tag g">מכוסה</span>';
+    else if(r.cov > 0.5) tag = '<span class="tag o">חריגה '+R(r.dev)+' קל׳</span>';
+    else tag = '<span class="tag r">'+(e.prot < 5 ? 'חריגה (חלבון נמוך) ' : 'חריגה ')+R(r.dev)+' קל׳</span>';
+    const sz = e.size === "s" ? " · קטנה" : e.size === "l" ? " · גדולה" : "";
+    return '<li class="ev"><div class="t">'+hhmm(e.ts)+'</div><div class="b"><div class="n">'+esc(e.name)+tag+'</div><div class="s">'+R(e.kcal)+' קל׳ · '+(Math.round(e.prot*10)/10)+' גר׳ חלבון'+sz+(e.qtyTxt?' · '+esc(e.qtyTxt):'')+'</div></div><button class="x" data-del="'+e.id+'">✕</button></li>';
+  }).join("");
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    if(confirm("למחוק את הרישום?")){ S.entries = S.entries.filter(e => e.id !== b.dataset.del); save(); renderAll(); }
+  });
+  $("streak").textContent = st.cur > 0 ? "🔥 "+st.cur+" ימים" : "🔥 0";
+}
+
+/* ---------- sheets ---------- */
+function openSheet(html){ $("sheetIn").innerHTML = html; $("sheet").classList.add("on"); }
+function closeSheet(){ $("sheet").classList.remove("on"); stopScan(); }
+$("sheet").addEventListener("click", e => { if(e.target === $("sheet")) closeSheet(); });
+
+function openCut(){
+  openSheet('<h3>שעת סיום ל'+fmtDay(view)+'<button class="chip" id="sx">✕</button></h3>'+
+    '<input class="inp" type="time" id="cutIn" value="'+cutoffOf(view)+'">'+
+    '<div class="two" style="margin-top:12px"><button class="btn" id="cutOk">שמור</button><button class="btn sec" id="cutDef">ברירת מחדל</button></div>');
+  $("sx").onclick = closeSheet;
+  $("cutOk").onclick = () => { const v = $("cutIn").value; if(v){ S.cutoffByDay[view] = v; save(); closeSheet(); renderAll(); } };
+  $("cutDef").onclick = () => { delete S.cutoffByDay[view]; save(); closeSheet(); renderAll(); };
+}
+function openPts(){
+  openSheet('<h3>נקודות ידניות ל'+fmtDay(view)+'<button class="chip" id="sx">✕</button></h3>'+
+    '<div class="note" style="margin:0 0 8px">מתווספות לנקודות שמגיעות מאפליקציית הספורט (למשל אימון שלא נרשם שם).</div>'+
+    '<input class="inp" type="number" id="ptsIn" min="0" value="'+(S.manualPts[view]||0)+'">'+
+    '<button class="btn" style="margin-top:12px" id="ptsOk">שמור</button>');
+  $("sx").onclick = closeSheet;
+  $("ptsOk").onclick = () => { const v = Math.max(0, parseFloat($("ptsIn").value)||0); if(v) S.manualPts[view] = v; else delete S.manualPts[view]; save(); closeSheet(); renderAll(); };
+}
+
+/* ---------- food search ---------- */
+let currentFood = null, sizeSel = "m";
+function openAdd(){
+  openSheet('<h3>מה אכלת?<button class="chip" id="sx">✕</button></h3>'+
+    '<div class="two"><input class="inp" id="q" placeholder="חיפוש מזון או ברקוד" enterkeyhint="search" style="flex:3">'+
+    '<button class="btn small" id="go" style="flex:1">חפש</button></div>'+
+    '<div class="chips"><button class="chip" id="scan" style="display:none">📷 סריקת ברקוד</button><button class="chip" id="manual">✍️ הזנה ידנית</button></div>'+
+    '<video id="vid" playsinline style="display:none;width:100%;border-radius:14px;margin-top:10px"></video>'+
+    '<div id="results"></div>');
+  $("sx").onclick = closeSheet;
+  $("go").onclick = doSearch;
+  $("q").addEventListener("keydown", e => { if(e.key === "Enter") doSearch(); });
+  $("manual").onclick = () => openDetail({name:"", kcal:0, prot:0, amount:1, unit:"מנה", manual:true});
+  if("BarcodeDetector" in window){ $("scan").style.display = ""; $("scan").onclick = startScan; }
+  showRecents();
+}
+function resultBtn(f, srcLabel){
+  const b = document.createElement("button");
+  b.className = "res";
+  b.innerHTML = '<div><div class="nm">'+esc(f.name)+'</div><div class="sub">'+esc(f.brand||"")+(srcLabel?" · "+srcLabel:"")+'</div></div>'+
+    '<div class="k">'+R(f.kcal/f.amount*(f.unit==="גרם"?100:1))+' קל׳<br>'+(Math.round(f.prot/f.amount*(f.unit==="גרם"?100:1)*10)/10)+' גר׳ חלבון'+(f.unit==="גרם"?' ל-100ג׳':'')+'</div>';
+  b.onclick = () => openDetail(f);
+  return b;
+}
+function showRecents(){
+  const box = $("results"); box.innerHTML = "";
+  if(!S.recents.length){ box.innerHTML = '<div class="note">חפש מזון או הזן ידנית. מה שתוסיף יישמר כאן לפעם הבאה.</div>'; return; }
+  const h = document.createElement("div"); h.className = "note"; h.textContent = "אחרונים"; box.appendChild(h);
+  S.recents.forEach(f => box.appendChild(resultBtn(f, "")));
+}
+function norm(name, brand, k100, p100, servG){
+  if(!(k100 >= 0) || !(p100 >= 0) || !name) return null;
+  return {name, brand, kcal:k100, prot:p100, amount:100, unit:"גרם", servG: servG > 0 ? servG : 0};
+}
+async function searchOFF(q){
+  const u = "https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=20&fields=product_name,brands,nutriments,serving_quantity&search_terms="+encodeURIComponent(q);
+  const j = await (await fetch(u)).json();
+  return (j.products||[]).map(p => norm(p.product_name, p.brands, +(p.nutriments||{})["energy-kcal_100g"], +(p.nutriments||{}).proteins_100g, +p.serving_quantity)).filter(Boolean);
+}
+async function barcodeOFF(code){
+  const j = await (await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,brands,nutriments,serving_quantity")).json();
+  const p = j.product; if(!p) return [];
+  const f = norm(p.product_name, p.brands, +(p.nutriments||{})["energy-kcal_100g"], +(p.nutriments||{}).proteins_100g, +p.serving_quantity);
+  return f ? [f] : [];
+}
+async function searchUSDA(q){
+  const u = "https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&pageSize=15&dataType=Foundation,SR%20Legacy&query="+encodeURIComponent(q);
+  const j = await (await fetch(u)).json();
+  return (j.foods||[]).map(x => {
+    const n = (...ids) => { const f = (x.foodNutrients||[]).find(z => ids.includes(z.nutrientId)); return f ? +f.value : NaN; };
+    return norm(x.description, "USDA", n(1008,2047,2048), n(1003), 0);
+  }).filter(Boolean);
+}
+async function doSearch(){
+  const q = $("q").value.trim(); if(!q) return;
+  const box = $("results"); box.innerHTML = '<div class="note">מחפש…</div>';
+  const isCode = /^\d{8,14}$/.test(q);
+  const jobs = isCode ? [barcodeOFF(q).then(r => [r,"ברקוד"])] : [searchOFF(q).then(r => [r,"מוצרים"]), searchUSDA(q).then(r => [r,"USDA"])];
+  const done = await Promise.allSettled(jobs);
+  box.innerHTML = "";
+  const local = isCode ? [] : S.recents.filter(f => f.name.toLowerCase().includes(q.toLowerCase()));
+  local.forEach(f => box.appendChild(resultBtn(f, "שמור")));
+  let n = local.length, failed = 0;
+  done.forEach(d => { if(d.status === "fulfilled"){ d.value[0].forEach(f => { box.appendChild(resultBtn(f, d.value[1])); n++; }); } else failed++; });
+  if(!n){ box.innerHTML = '<div class="note">'+(failed ? "אין חיבור לאינטרנט או שהשירות לא זמין." : "לא נמצאו תוצאות.")+' אפשר להזין ידנית. (מאגר USDA באנגלית בלבד.)</div>'; }
+  else if(failed){ const m = document.createElement("div"); m.className = "note"; m.textContent = "אחד המאגרים לא ענה, התוצאות חלקיות."; box.appendChild(m); }
+}
+let stream = null, scanTimer = null;
+async function startScan(){
+  try{
+    const v = $("vid");
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+    v.srcObject = stream; v.style.display = ""; await v.play();
+    const det = new BarcodeDetector();
+    scanTimer = setInterval(async () => {
+      try{
+        const c = await det.detect(v);
+        if(c.length){ const code = c[0].rawValue; stopScan(); $("q").value = code; doSearch(); }
+      }catch(e){}
+    }, 400);
+  }catch(e){ toast("אין גישה למצלמה", true); stopScan(); }
+}
+function stopScan(){
+  clearInterval(scanTimer); scanTimer = null;
+  if(stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
+  const v = $("vid"); if(v) v.style.display = "none";
+}
+
+function openDetail(f){
+  currentFood = f; sizeSel = "m";
+  const isG = f.unit === "גרם";
+  const defQty = isG ? (f.servG || 100) : f.amount;
+  const nowT = view === todayIso() ? hhmm(Date.now()) : "12:00";
+  openSheet('<h3>'+(f.manual ? 'הזנה ידנית' : esc(f.name))+'<button class="chip" id="sx">✕</button></h3>'+
+    (f.manual ? '<label class="fld">שם המזון<input class="inp" id="mName" placeholder="למשל פיתה עם חומוס"></label>'+
+      '<div class="two"><label class="fld">קלוריות<input class="inp" id="mK" type="number" inputmode="decimal" min="0"></label>'+
+      '<label class="fld">חלבון (גרם)<input class="inp" id="mP" type="number" inputmode="decimal" min="0"></label></div>'+
+      '<div class="note">הערכים עבור מנה אחת. אפשר לשנות כמות ולבחור גודל מנה למטה.</div>' : '')+
+    '<label class="fld">'+(isG ? 'כמות בגרמים' : 'כמות (מנות)')+'<input class="inp" id="qty" type="number" inputmode="decimal" min="0" step="any" value="'+defQty+'"></label>'+
+    (isG && f.servG ? '<div class="note">מנה מוצעת לפי היצרן: '+f.servG+' גרם</div>' : '')+
+    '<div class="fld">גודל מנה</div><div class="seg" id="seg"><button data-s="s">קטנה −'+S.sizePct+'%</button><button data-s="m" class="on">בינונית</button><button data-s="l">גדולה +'+S.sizePct+'%</button></div>'+
+    '<label class="fld">שעת אכילה<input class="inp" id="tm" type="time" value="'+nowT+'"></label>'+
+    '<div class="prev" id="prev"></div>'+
+    '<button class="btn" style="margin-top:12px" id="addOk">הוסף</button>');
+  $("sx").onclick = closeSheet;
+  document.querySelectorAll("#seg button").forEach(b => b.onclick = () => {
+    sizeSel = b.dataset.s; document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x === b)); upd();
+  });
+  ["qty","tm","mK","mP","mName"].forEach(id => { const el = $(id); if(el) el.addEventListener("input", upd); });
+  $("addOk").onclick = commitFood;
+  upd();
+}
+function calc(){
+  const f = currentFood;
+  const mult = sizeSel === "s" ? 1 - S.sizePct/100 : sizeSel === "l" ? 1 + S.sizePct/100 : 1;
+  let baseK = f.kcal, baseP = f.prot, amt = f.amount;
+  if(f.manual){ baseK = parseFloat($("mK").value)||0; baseP = parseFloat($("mP").value)||0; }
+  const qty = parseFloat($("qty").value)||0;
+  const kcal = baseK*qty/amt*mult, prot = baseP*qty/amt*mult;
+  return {kcal, prot, qty, baseK, baseP};
+}
+function upd(){
+  const c = calc();
+  const day = view;
+  const ts = new Date(day+"T"+($("tm").value||"12:00")+":00").getTime();
+  const free = ts >= cutoffTs(day);
+  let html = '<b>'+R(c.kcal)+' קל׳</b> · '+(Math.round(c.prot*10)/10)+' גר׳ חלבון';
+  if(free) html += '<div class="note ok">אחרי שעת הסיום, מותר ולא נספר כחריגה</div>';
+  else {
+    const tm = tierMax(c.prot);
+    html += '<div class="note">'+(tm ? 'מנה מלאה בתקציב: '+tm+' קל׳' : 'פחות מ-5 גרם חלבון: חריגה מלאה')+'</div>';
+  }
+  $("prev").innerHTML = html;
+}
+function commitFood(){
+  const f = currentFood, c = calc();
+  let name = f.name;
+  if(f.manual){ name = $("mName").value.trim(); if(!name){ toast("חסר שם למזון", true); return; } }
+  if(!(c.qty > 0)){ toast("הכמות חייבת להיות גדולה מ-0", true); return; }
+  const ts = new Date(view+"T"+($("tm").value||"12:00")+":00").getTime();
+  const before = dayInfo(view);
+  const entry = {id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), ts, name, kcal:c.kcal, prot:c.prot, size:sizeSel,
+    qtyTxt: f.manual ? "" : c.qty+" "+f.unit};
+  S.entries.push(entry);
+  const saved = f.manual ? {name, kcal:c.baseK, prot:c.baseP, amount:f.amount, unit:f.unit, manual:false, brand:"ידני"} : f;
+  S.recents = [saved].concat(S.recents.filter(r => r.name !== saved.name)).slice(0,40);
+  save(); closeSheet(); renderAll();
+  const after = dayInfo(view);
+  const added = after.dev - before.dev;
+  if(ts >= cutoffTs(view)) toast("נרשם. אחרי שעת הסיום זה מותר 🌙");
+  else if(added < 0.5) toast("מכוסה על ידי האימון שלך, אין חריגה 👌");
+  else toast("חריגה של "+R(added)+" קל׳ נוספו. זה בסדר, ממשיכים 💚", true);
+}
+
+/* ---------- stats ---------- */
+let range = 14;
+function drawBars(cv, labels, vals, color){
+  const dpr = window.devicePixelRatio||1, W = cv.clientWidth, H = 150;
+  cv.width = W*dpr; cv.height = H*dpr; cv.style.height = H+"px";
+  const x = cv.getContext("2d"); x.scale(dpr,dpr); x.direction = "ltr"; x.clearRect(0,0,W,H);
+  const mx = Math.max(10, ...vals), n = vals.length, bw = W/n;
+  x.font = "10px system-ui"; x.textAlign = "center";
+  vals.forEach((v,i) => {
+    const h = (H-34)*v/mx, px = i*bw+bw*0.15, w = bw*0.7;
+    x.fillStyle = v < 0.5 ? "#34d399" : color;
+    if(v < 0.5){ x.fillRect(px, H-22-3, w, 3); } else { x.fillRect(px, H-22-h, w, h); x.fillStyle = "#e2e8f0"; if(n <= 16) x.fillText(R(v), px+w/2, H-26-h); }
+    x.fillStyle = "#94a3b8";
+    if(n <= 16 || i % 5 === 0) x.fillText(labels[i], px+w/2, H-6);
+  });
+}
+function renderStats(){
+  const today = todayIso();
+  const days = [];
+  for(let i = range-1; i >= 0; i--){ const d = addDays(today, -i); if(d >= S.firstDay) days.push(d); }
+  const infos = days.map(d => dayInfo(d));
+  const doneDays = infos.filter(i => i.complete);
+  const okDays = doneDays.filter(i => i.success).length;
+  const totDev = infos.reduce((a,i)=>a+i.dev,0), totDevP = infos.reduce((a,i)=>a+i.devP,0);
+  const earned = infos.reduce((a,i)=>a+i.earned,0), used = infos.reduce((a,i)=>a+i.usedP,0);
+  const st = streakInfo();
+  const byFood = {}, byHour = new Array(24).fill(0);
+  infos.forEach(i => i.rows.forEach(r => { if(r.dev > 0.5){
+    byFood[r.e.name] = (byFood[r.e.name]||{k:0,p:0,n:0}); byFood[r.e.name].k += r.dev; byFood[r.e.name].p += r.devP; byFood[r.e.name].n++;
+    byHour[new Date(r.e.ts).getHours()] += r.dev;
+  }}));
+  const top = Object.entries(byFood).sort((a,b)=>b[1].k-a[1].k).slice(0,6);
+  const lowProt = infos.reduce((a,i)=>a+i.rows.filter(r => !r.free && r.e.prot < 5 && r.e.kcal > 0).length,0);
+  $("p-stats").innerHTML =
+    '<div class="chips" style="margin:0 0 12px">'+[7,14,30,90].map(n => '<button class="chip" data-r="'+n+'" style="'+(n===range?'background:var(--green);color:#052e1f':'')+'">'+n+' ימים</button>').join("")+'</div>'+
+    '<div class="stat"><div><b class="ok">'+okDays+'/'+doneDays.length+'</b><span>ימים נקיים</span></div><div><b>'+st.cur+'</b><span>רצף נוכחי</span></div><div><b>'+st.best+'</b><span>רצף שיא</span></div></div>'+
+    '<div class="stat"><div><b class="'+(totDev>0?'warn':'ok')+'">'+R(totDev)+'</b><span>קל׳ בחריגה</span></div><div><b>'+R(totDevP)+'</b><span>גר׳ חלבון בחריגה</span></div><div><b>'+(Math.round(used*10)/10)+'/'+(Math.round(earned*10)/10)+'</b><span>מנות נוצלו</span></div></div>'+
+    '<div class="card"><h2>חריגה בקלוריות לפי יום</h2><canvas id="cvDay" dir="ltr"></canvas></div>'+
+    '<div class="card"><h2>באילו שעות חורגים</h2><canvas id="cvHr" dir="ltr"></canvas></div>'+
+    '<div class="card"><h2>הימים האחרונים</h2><div class="dots">'+infos.map(i => '<div class="dot '+(i.complete ? (i.success?'s':'f') : '')+'" title="'+i.day+'">'+(+i.day.slice(8))+'</div>').join("")+'</div></div>'+
+    '<div class="card"><h2>המזונות שגורמים הכי הרבה חריגה</h2>'+
+      (top.length ? top.map(([n,v]) => '<div class="top"><span>'+esc(n)+' <small style="color:var(--muted)">×'+v.n+'</small></span><b class="warn">'+R(v.k)+' קל׳</b></div>').join("") : '<div class="note" style="margin:0">אין חריגות בתקופה הזו 🎉</div>')+
+    '</div>'+
+    (lowProt ? '<div class="card"><h2>תובנה</h2><div style="font-size:14px">'+(lowProt===1?'פעם אחת':lowProt+' פעמים')+' אכלת משהו עם פחות מ-5 גרם חלבון לפני שעת הסיום. אלה חריגות מלאות גם אחרי אימון.</div></div>' : '');
+  document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { range = +b.dataset.r; renderStats(); });
+  drawBars($("cvDay"), days.map(d => +d.slice(8)), infos.map(i => i.dev), "#fb923c");
+  const hrs = []; for(let h = 5; h <= 21; h++) hrs.push(h);
+  drawBars($("cvHr"), hrs.map(String), hrs.map(h => byHour[h]), "#f87171");
+}
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  $("setCut").value = S.cutoff; $("setPpp").value = S.ppp; $("setSize").value = S.sizePct;
+  const a = sportSets();
+  $("syncInfo").innerHTML = a ? '<span class="ok">מחובר ✓</span> נמצאו '+a.length+' סטים באפליקציית הספורט. הנקודות נמשכות אוטומטית.' :
+    'לא נמצאו נתוני ספורט במכשיר. הסנכרון עובד כשהאפליקציה והאפליקציה הזו נפתחות מאותו דומיין (GitHub Pages) באותו דפדפן. עד אז אפשר להזין נקודות ידנית ביום.';
+}
+$("setCut").onchange = e => { if(e.target.value){ S.cutoff = e.target.value; save(); } };
+$("setPpp").onchange = e => { const v = parseFloat(e.target.value); if(v >= 10){ S.ppp = v; save(); } else e.target.value = S.ppp; };
+$("setSize").onchange = e => { const v = parseFloat(e.target.value); if(v >= 5 && v <= 90){ S.sizePct = v; save(); } else e.target.value = S.sizePct; };
+$("exp").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], {type:"application/json"}));
+  a.download = "diet-backup-"+todayIso()+".json"; a.click();
+};
+$("imp").onclick = () => $("impFile").click();
+$("impFile").onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  f.text().then(t => {
+    const o = JSON.parse(t);
+    if(!Array.isArray(o.entries)) throw 0;
+    if(confirm("לייבא "+o.entries.length+" רישומים ולהחליף את הנתונים הנוכחיים?")){ S = Object.assign(load(), o); save(); renderAll(); toast("יובא בהצלחה"); }
+  }).catch(() => toast("הקובץ לא תקין", true));
+  e.target.value = "";
+};
+
+/* ---------- nav ---------- */
+function renderAll(){
+  renderToday(); renderSettings();
+  if($("p-stats").style.display !== "none") renderStats();
+}
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
+  ["today","stats","set"].forEach(t => $("p-"+t).style.display = t === b.dataset.tab ? "" : "none");
+  $("addBtn").style.display = b.dataset.tab === "today" ? "" : "none";
+  if(b.dataset.tab === "stats") renderStats();
+  if(b.dataset.tab === "set") renderSettings();
+});
+$("prevDay").onclick = () => { view = addDays(view,-1); renderToday(); };
+$("nextDay").onclick = () => { if(view < todayIso()){ view = addDays(view,1); renderToday(); } };
+$("addBtn").onclick = openAdd;
+window.addEventListener("storage", renderAll);
+document.addEventListener("visibilitychange", () => { if(!document.hidden) renderAll(); });
+setInterval(() => { if(!document.hidden && !$("sheet").classList.contains("on")) renderToday(); }, 60000);
+renderAll();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+</script>
+</body>
+</html>
