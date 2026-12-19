@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0f172a">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <title>דיאטת הלוחם</title>
 <style>
 :root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--text:#e2e8f0;--muted:#94a3b8;--green:#34d399;--orange:#fb923c;--red:#f87171;--blue:#60a5fa;--line:#334155;}
@@ -79,18 +80,56 @@ canvas{width:100%;display:block}
 .top:last-child{border:none}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--green);color:#052e1f;padding:12px 18px;border-radius:14px;font-weight:700;z-index:50;opacity:0;pointer-events:none;transition:.3s;max-width:90%;text-align:center}
 .toast.on{opacity:1}.toast.bad{background:var(--orange)}
+.menuBtn{background:var(--card);border:none;border-radius:12px;width:42px;height:40px;font-size:20px}
+header .brand{display:flex;align-items:center;gap:8px}
+header .brand img{width:30px;height:30px;border-radius:9px}
+#p-home{min-height:calc(100vh - 90px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding-bottom:40px}
+#p-home .logo{width:104px;height:104px;border-radius:28px;box-shadow:0 8px 30px #0008}
+.bigAdd{width:190px;height:190px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 30%,#6ee7b7,#059669);color:#052e1f;font-size:20px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 10px 40px #05966955,0 0 0 10px #34d3991a}
+.bigAdd span{font-size:62px;line-height:1;font-weight:300}
+.bigAdd:active{transform:scale(.96)}
+.homeStatus{font-size:15px;color:var(--muted);min-height:44px}
+.homeStatus b{display:block;font-size:20px;color:var(--text);margin-bottom:2px}
+.drawer{position:fixed;inset:0;z-index:30;display:none}
+.drawer.on{display:block}
+.drawer .bk{position:absolute;inset:0;background:#000a}
+.drawer .pn{position:absolute;top:0;bottom:0;right:0;width:min(300px,82%);background:var(--bg);border-left:1px solid var(--line);padding:20px 14px;animation:slide .22s ease}
+@keyframes slide{from{transform:translateX(100%)}to{transform:none}}
+.drawer .pn img{width:70px;height:70px;border-radius:20px;display:block;margin:0 auto 6px}
+.drawer .pn h3{text-align:center;margin:0 0 16px}
+.drawer button.it{display:block;width:100%;text-align:right;background:var(--card);border:none;border-radius:14px;padding:14px;margin-bottom:8px;font-size:16px}
+.drawer button.it.on{background:var(--green);color:#052e1f;font-weight:700}
+#splash{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 40%,#1e3a34,#0b1220);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s}
+#splash img{width:150px;height:150px;border-radius:38px;animation:pop .6s ease}
+#splash div{font-size:22px;font-weight:800;letter-spacing:.5px}
+#splash.off{opacity:0;pointer-events:none}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 hr{border:none;border-top:1px solid var(--line);margin:14px 0}
 </style>
 </head>
 <body>
-<header><h1>🥗 דיאטת הלוחם</h1><div class="streak" id="streak"></div></header>
-<div class="tabs">
-  <button class="tab on" data-tab="today">היום</button>
-  <button class="tab" data-tab="stats">מעקב</button>
-  <button class="tab" data-tab="set">הגדרות</button>
-</div>
+<div id="splash"><img src="logo.svg" alt=""><div>דיאטת הלוחם</div></div>
+<header>
+  <button class="menuBtn" id="menuBtn" aria-label="תפריט">☰</button>
+  <div class="brand"><img src="logo.svg" alt=""><h1 id="pageTitle">דיאטת הלוחם</h1></div>
+  <div class="streak" id="streak"></div>
+</header>
 
-<section id="p-today">
+<div class="drawer" id="drawer"><div class="bk" id="drawerBk"></div><div class="pn">
+  <img src="logo.svg" alt=""><h3>דיאטת הלוחם</h3>
+  <button class="it" data-go="home">🏠 בית</button>
+  <button class="it" data-go="today">📅 מה אכלתי היום</button>
+  <button class="it" data-go="stats">📊 סטטיסטיקה ומעקב</button>
+  <button class="it" data-go="set">⚙️ הגדרות</button>
+</div></div>
+
+<section id="p-home">
+  <img class="logo" src="logo.svg" alt="">
+  <div class="homeStatus" id="homeStatus"></div>
+  <button class="bigAdd" id="bigAdd"><span>＋</span>מה אכלתי?</button>
+</section>
+
+<section id="p-today" style="display:none">
   <div class="daynav">
     <button id="prevDay">›</button>
     <div class="d" id="dayLabel"></div>
@@ -141,7 +180,7 @@ hr{border:none;border-top:1px solid var(--line);margin:14px 0}
   </div>
 </section>
 
-<button class="btn fab" id="addBtn">＋ הוספת מזון שאכלתי</button>
+<button class="btn fab" id="addBtn" style="display:none">＋ הוספת מזון שאכלתי</button>
 
 <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -566,24 +605,44 @@ $("impFile").onchange = e => {
 };
 
 /* ---------- nav ---------- */
-function renderAll(){
-  renderToday(); renderSettings();
-  if($("p-stats").style.display !== "none") renderStats();
+const TITLES = {home:"דיאטת הלוחם", today:"מה אכלתי היום", stats:"סטטיסטיקה ומעקב", set:"הגדרות"};
+let page = "home";
+function renderHome(){
+  const i = dayInfo(todayIso());
+  let h;
+  if(i.dev < 0.5) h = '<b class="ok">'+(i.complete ? "יום נקי ✓" : "נקי עד עכשיו")+'</b>'+(i.earned > 0 && !i.complete ? (Math.round(i.remaining*100)/100)+' מנות פנויות אחרי האימון' : i.complete ? '' : 'עד '+cutoffOf(todayIso())+' רק פירות וירקות 🍎');
+  else h = '<b class="'+(i.dev<150?'warn':'bad')+'">'+R(i.dev)+' קל׳ חריגה היום</b>מחר יום חדש 💚';
+  $("homeStatus").innerHTML = h;
 }
-document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
-  ["today","stats","set"].forEach(t => $("p-"+t).style.display = t === b.dataset.tab ? "" : "none");
-  $("addBtn").style.display = b.dataset.tab === "today" ? "" : "none";
-  if(b.dataset.tab === "stats") renderStats();
-  if(b.dataset.tab === "set") renderSettings();
-});
+function go(p){
+  page = p;
+  ["home","today","stats","set"].forEach(t => $("p-"+t).style.display = t === p ? "" : "none");
+  $("addBtn").style.display = p === "today" ? "" : "none";
+  $("pageTitle").textContent = TITLES[p];
+  document.querySelectorAll("#drawer .it").forEach(b => b.classList.toggle("on", b.dataset.go === p));
+  $("drawer").classList.remove("on");
+  if(p === "stats") renderStats();
+  if(p === "set") renderSettings();
+  if(p === "today"){ view = todayIso(); renderToday(); }
+  if(p === "home") renderHome();
+  window.scrollTo(0,0);
+}
+function renderAll(){
+  renderToday(); renderSettings(); renderHome();
+  if(page === "stats") renderStats();
+}
+$("menuBtn").onclick = () => $("drawer").classList.add("on");
+$("drawerBk").onclick = () => $("drawer").classList.remove("on");
+document.querySelectorAll("#drawer .it").forEach(b => b.onclick = () => go(b.dataset.go));
+$("bigAdd").onclick = () => { view = todayIso(); openAdd(); };
 $("prevDay").onclick = () => { view = addDays(view,-1); renderToday(); };
 $("nextDay").onclick = () => { if(view < todayIso()){ view = addDays(view,1); renderToday(); } };
 $("addBtn").onclick = openAdd;
 window.addEventListener("storage", renderAll);
+setTimeout(() => { $("splash").classList.add("off"); }, 1100);
 document.addEventListener("visibilitychange", () => { if(!document.hidden) renderAll(); });
 setInterval(() => { if(!document.hidden && !$("sheet").classList.contains("on")) renderToday(); }, 60000);
-renderAll();
+renderAll(); go("home");
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 </script>
